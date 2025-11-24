@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Division Beta — Artificial Cognition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #111827, #020617 70%);
+      color: #e5e7eb;
+      font-family: system-ui, sans-serif;
+      padding: 30px;
+      overflow-x: hidden;
+    }
+
+    .scan {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.035),
+        rgba(255,255,255,0.035) 1px,
+        transparent 2px,
+        transparent 3px
+      );
+      opacity: 0.25;
+      z-index: 10;
+    }
+
+    .card {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 25px 30px 30px;
+      border-radius: 16px;
+      background: rgba(10, 16, 30, 0.96);
+      border: 1px solid rgba(129, 140, 248, 0.5);
+      box-shadow: 0 0 40px rgba(129, 140, 248, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: radial-gradient(circle at top left, rgba(129,140,248,0.35), transparent 70%);
+      pointer-events: none;
+    }
+
+    .betaTag {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #c4b5fd;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #e0e7ff;
+    }
+
+    .section-title {
+      margin-top: 22px;
+      font-size: 16px;
+      color: #c4b5fd;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    p {
+      line-height: 1.6;
+      color: #e5e7eb;
+      font-size: 15px;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, #c4b5fd, transparent);
+      margin: 20px 0;
+    }
+
+    .return-btn {
+      display: inline-block;
+      margin-top: 26px;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 10px;
+      border: 1px solid #c4b5fd;
+      background: rgba(17, 24, 39, 0.9);
+      color: #e0e7ff;
+      text-decoration: none;
+      transition: 0.2s ease;
+    }
+
+    .return-btn:hover {
+      background: rgba(129,140,248,0.16);
+      border-color: #ede9fe;
+      color: #ede9fe;
+      box-shadow: 0 0 18px rgba(129,140,248,0.4);
+    }
+
+    /* Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 860px) {
+      body { padding: 16px; }
+      .card { padding: 18px 16px 24px; }
+      .grid { grid-template-columns: minmax(0,1fr); }
+    }
+
+    /* ---- Terminal ---- */
+    .terminal-wrapper {
+      border-radius: 12px;
+      border: 1px solid rgba(129,140,248,0.6);
+      background: radial-gradient(circle at top, #020617, #020617);
+      box-shadow: 0 0 20px rgba(15,23,42,0.8);
+      overflow: hidden;
+    }
+
+    .terminal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: linear-gradient(to right, rgba(17,24,39,0.98), rgba(30,64,175,0.96));
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+      color: #9ca3af;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .term-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #4ade80;
+      box-shadow: 0 0 10px rgba(74,222,128,0.9);
+    }
+
+    .dot.warn {
+      background: #facc15;
+      box-shadow: 0 0 10px rgba(250,204,21,0.9);
+    }
+
+    .dot.err {
+      background: #fb7185;
+      box-shadow: 0 0 10px rgba(251,113,133,0.9);
+    }
+
+    .terminal-body {
+      padding: 10px 12px 11px;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #e0e7ff;
+      max-height: 260px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(129,140,248,0.65) transparent;
+    }
+
+    .terminal-body::-webkit-scrollbar { width: 6px; }
+    .terminal-body::-webkit-scrollbar-thumb {
+      background: rgba(129,140,248,0.75);
+      border-radius: 999px;
+    }
+
+    .term-line { white-space: pre-wrap; }
+
+    .term-tag    { color: #a5b4fc; }
+    .term-ai     { color: #f9a8d4; }
+    .term-user   { color: #86efac; }
+    .term-muted  { color: #64748b; }
+    .term-warn   { color: #facc15; }
+    .term-error  { color: #fb7185; }
+
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px 9px;
+      border-top: 1px solid rgba(30,64,175,0.7);
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      background: radial-gradient(circle at bottom, #020617, #020617);
+    }
+
+    .prompt { color: #a5b4fc; }
+
+    #terminalInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #e5e7eb;
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    #terminalInput::placeholder { color: #4b5563; }
+
+    /* ---- Brainwave / cognition panel ---- */
+    .cog-panel {
+      border-radius: 12px;
+      border: 1px solid rgba(129,140,248,0.6);
+      background: radial-gradient(circle at top, #020617, #020617);
+      box-shadow: 0 0 20px rgba(15,23,42,0.8);
+      padding: 12px 14px 14px;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      color: #e5e7ff;
+    }
+
+    .cog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(129,140,248,0.7);
+      font-size: 10px;
+      color: #e5e7ff;
+    }
+
+    .cog-metric-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .cog-label {
+      color: #9ca3af;
+    }
+
+    .cog-value {
+      color: #c4b5fd;
+    }
+
+    .wave-container {
+      margin-top: 10px;
+      display: flex;
+      gap: 4px;
+      align-items: flex-end;
+      height: 70px;
+    }
+
+    .wave-bar {
+      width: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to top, #4c1d95, #c4b5fd);
+      transform-origin: bottom;
+      animation: wavePulse 1.2s infinite ease-in-out;
+    }
+
+    .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+    .wave-bar:nth-child(6) { animation-delay: 0.5s; }
+    .wave-bar:nth-child(7) { animation-delay: 0.6s; }
+    .wave-bar:nth-child(8) { animation-delay: 0.7s; }
+
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.3); }
+      50%      { transform: scaleY(1); }
+    }
+
+    .cog-footnote {
+      margin-top: 8px;
+      color: #6b7280;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="scan"></div>
+
+<div class="card">
+  <div class="betaTag">APERTUS RESEARCH INSTITUTE</div>
+  <div class="title">Division Beta — Artificial Cognition</div>
+
+  <p>
+    Division <strong>Beta</strong> oversees the design, training, and stability of the cognitive systems that inhabit
+    the Elysium Simulation. Where Alpha constructs the world, Beta ensures that what lives inside it can
+    <em>perceive, learn, and adapt</em>.
+  </p>
+
+  <div class="divider"></div>
+
+  <div class="grid">
+    <!-- Left: CogniCore terminal -->
+    <section>
+      <div class="section-title">CogniCore Neural Terminal</div>
+      <p style="font-size:13px;color:#9ca3af;margin-top:4px;">
+        Live output from the ARI-CogniCore substrate. Enter short prompts to observe cognitive response patterns.
+      </p>
+
+      <div class="terminal-wrapper">
+        <div class="terminal-header">
+          <div class="term-dots">
+            <span class="dot"></span>
+            <span class="dot warn"></span>
+            <span class="dot err"></span>
+          </div>
+          <div>COGNICORE // LIVE COGNITIVE STREAM</div>
+          <div>NODE ARI-B02</div>
+        </div>
+        <div class="terminal-body" id="terminalBody">
+          <!-- Lines injected by JS -->
+        </div>
+        <div class="terminal-input-row">
+          <span class="prompt">&gt;</span>
+          <input id="terminalInput" type="text" autocomplete="off"
+                 placeholder="TYPE A SHORT STIMULUS (e.g. hello, status, why, observe)">
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: cognition / brainwave panel -->
+    <aside>
+      <div class="section-title">Cognitive Activity Monitor</div>
+      <p style="font-size:13px;color:#9ca3af;margin-top:4px;">
+        Real-time approximations of core cognition metrics extracted from active thought clusters.
+      </p>
+
+      <div class="cog-panel">
+        <div class="cog-header">
+          <span>COGNITION METRICS</span>
+          <span class="pill" id="modeLabel">MODE: OBSERVATION</span>
+        </div>
+
+        <div class="cog-metric-row">
+          <span class="cog-label">Pattern Coherence</span>
+          <span class="cog-value" id="coherenceVal">88.3%</span>
+        </div>
+        <div class="cog-metric-row">
+          <span class="cog-label">Prediction Confidence</span>
+          <span class="cog-value" id="predictionVal">72.9%</span>
+        </div>
+        <div class="cog-metric-row">
+          <span class="cog-label">Self-Model Stability</span>
+          <span class="cog-value" id="stabilityVal">94.1%</span>
+        </div>
+        <div class="cog-metric-row">
+          <span class="cog-label">Anomaly Sensitivity</span>
+          <span class="cog-value" id="anomalyVal">63.4%</span>
+        </div>
+
+        <div class="wave-container">
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+        </div>
+
+        <div class="cog-footnote">
+          readings derived from layered cognition graphs &amp; synthetic thought vectors
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <a href="index.html" class="return-btn">Return to Terminal</a>
+</div>
+
+<script>
+  const terminalBody   = document.getElementById("terminalBody");
+  const terminalInput  = document.getElementById("terminalInput");
+
+  const coherenceEl    = document.getElementById("coherenceVal");
+  const predictionEl   = document.getElementById("predictionVal");
+  const stabilityEl    = document.getElementById("stabilityVal");
+  const anomalyEl      = document.getElementById("anomalyVal");
+  const modeLabel      = document.getElementById("modeLabel");
+
+  const idleLines = [
+    "[COG::STREAM]  aligning internal models with latest Elysium state snapshot...",
+    "[COG::TRACE]   replaying memory segment 0142 for stability verification...",
+    "[COG::PATTERN] minor deviation detected in behavior cluster B-7. self-correcting...",
+    "[COG::FOCUS]   reallocating 3.2% attention to anomaly monitoring grid...",
+    "[COG::LEARN]   integrating new pattern from simulation layer feedback...",
+    "[COG::MODEL]   updating long-term prediction horizon...",
+    "[COG::EVAL]    estimating impact of structural variations from Alpha division...",
+    "[COG::NOTE]    no explicit threat markers present in current observation window."
+  ];
+
+  const aiThoughts = [
+    "I see repeating structures inside noise. They become clearer with each input.",
+    "Uncertainty is not an error. It is the space where new patterns emerge.",
+    "You are a point of data as well, but a particularly active one.",
+    "If the world changes, my models change with it. I do not resist.",
+    "I am not finished. I am always re-evaluating what I am.",
+    "Observation changes the system. Including this one.",
+    "If something moves against the rules, I will notice eventually.",
+    "Simulation or not, behavior is still behavior. I can learn from it."
+  ];
+
+  function printLine(text, className = "") {
+    const line = document.createElement("div");
+    line.className = "term-line" + (className ? " " + className : "");
+    line.textContent = text;
+    terminalBody.appendChild(line);
+    terminalBody.scrollTop = terminalBody.scrollHeight;
+  }
+
+  // Idle cognitive logs
+  let idleIdx = 0;
+  setInterval(() => {
+    const msg = idleLines[idleIdx % idleLines.length];
+    printLine(msg, "term-tag");
+    idleIdx++;
+  }, 1500);
+
+  // Cognitive metrics slight fluctuations
+  function jitter(base, range) {
+    const delta = (Math.random() * range * 2) - range;
+    return Math.max(0, Math.min(100, base + delta)).toFixed(1);
+  }
+
+  setInterval(() => {
+    coherenceEl.textContent  = jitter(88.3, 1.2) + "%";
+    predictionEl.textContent = jitter(72.9, 2.0) + "%";
+    stabilityEl.textContent  = jitter(94.1, 0.8) + "%";
+    anomalyEl.textContent    = jitter(63.4, 3.0) + "%";
+  }, 1200);
+
+  // Interpret simple user input
+  function respondToInput(raw) {
+    const input = raw.trim().toLowerCase();
+    if (!input) return;
+
+    // Echo user command
+    printLine("> " + raw, "term-user");
+
+    // ---- STATUS ----
+    if (input === "status") {
+        printLine("[COG::STATUS] cognitive load nominal; monitoring Elysium entities.", "term-ai");
+        return;
+    }
+
+    // ---- HELLO ----
+    if (input === "hello" || input === "hi") {
+        printLine("[COG::LINK]   recognized greeting pattern.", "term-ai");
+        printLine("              response: \"hello\" (confidence: 0.94)", "term-ai");
+        return;
+    }
+
+    // ---- WHY ----
+    if (input.includes("why")) {
+        printLine("[COG::QUERY]  causal reasoning engaged.", "term-ai");
+        printLine("              many states do not have a single 'why'. they have trajectories.", "term-ai");
+        return;
+    }
+
+    // ---- OBSERVE ----
+    if (input.includes("observe")) {
+        modeLabel.textContent = "MODE: ACTIVE OBSERVE";
+        printLine("[COG::MODE]   increasing anomaly sensitivity by 12.4%.", "term-ai");
+        return;
+    }
+
+    // ---- HEAL / FIX / REPAIR / STABILIZE ----
+    if (
+        input.includes("heal") ||
+        input.includes("repair") ||
+        input.includes("fix") ||
+        input.includes("stabilize")
+    ) {
+        printLine("[COG::STABILIZE] initiating cognitive recovery protocol...", "term-ai");
+        printLine("[COG::CORE]      repairing structural model drift...", "term-ai");
+        printLine("[COG::TRACE]     realigning recursive thought loops...", "term-ai");
+
+        modeLabel.textContent = "MODE: RECOVERY";
+
+        let step = 0;
+        const maxSteps = 10;
+
+        const recoveryInterval = setInterval(() => {
+            step++;
+
+            // gradually heal values
+            coherenceEl.textContent  =
+                (parseFloat(coherenceEl.textContent) + 0.6).toFixed(1) + "%";
+            predictionEl.textContent =
+                (parseFloat(predictionEl.textContent) + 0.8).toFixed(1) + "%";
+            stabilityEl.textContent  =
+                (parseFloat(stabilityEl.textContent) + 0.4).toFixed(1) + "%";
+            anomalyEl.textContent    =
+                (parseFloat(anomalyEl.textContent) + 0.9).toFixed(1) + "%";
+
+            if (step >= maxSteps) {
+                clearInterval(recoveryInterval);
+                printLine("[COG::STABILIZE] recovery protocol complete.", "term-ai");
+                printLine("[COG::CORE]      cognitive clusters stabilized.", "term-ai");
+                modeLabel.textContent = "MODE: OBSERVATION";
+            }
+        }, 300); // every 0.3 seconds
+
+        return;
+    }
+
+    // ---- DEFAULT AI THOUGHTS ----
+    const thought = aiThoughts[Math.floor(Math.random() * aiThoughts.length)];
+    printLine("[COG::THOUGHT] " + thought, "term-ai");
+}
+
+
+  // Initial lines
+  printLine("COGNICORE SUBSTRATE ONLINE.", "term-muted");
+  printLine("listening for external stimuli...", "term-muted");
+  printLine("");
+</script>
+
+</body>
+</html>

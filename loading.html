@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>System Boot - ARI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      background: #050505;
+      color: #d1d5db;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: "Courier New", monospace;
+      letter-spacing: 0.1em;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    @keyframes vhsFlicker {
+      0% { opacity: 1; }
+      50% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+    #vhsText {
+      animation: vhsFlicker 0.15s infinite;
+      font-size: 18px;
+      white-space: pre-line;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="vhsText">LOADING . . .</div>
+
+  <script>
+    const vhsText = document.getElementById("vhsText");
+
+    let phrases = [
+      "LOADING . . .",
+      "INITIALIZING SYSTEM . . .",
+      "CALIBRATING VISUAL FEED . . .",
+      "SYNCHRONIZING NODES . . .",
+      "APERTUS RESEARCH INSTITUTE",
+      "READY."
+    ];
+
+let i = 0;
+
+function playSequence() {
+  vhsText.textContent = phrases[i];
+  i++;
+
+  if (i < phrases.length) {
+    setTimeout(playSequence, 2000); // 2 seconds per message
+  } else {
+    setTimeout(() => {
+      window.location.href = "index.html";
+    }, 1000);
+  }
+}
+
+playSequence();
+  </script>
+
+</body>
+</html>

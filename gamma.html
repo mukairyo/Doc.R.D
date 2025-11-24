@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Division Gamma — Dimensional Structural Analysis</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #020617, #02010b 75%);
+      color: #e5e7eb;
+      font-family: system-ui, sans-serif;
+      padding: 30px;
+      overflow-x: hidden;
+    }
+
+    .scan {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.04),
+        rgba(255,255,255,0.04) 1px,
+        transparent 2px,
+        transparent 3px
+      );
+      opacity: 0.25;
+      z-index: 10;
+    }
+
+    .card {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 25px 30px 30px;
+      border-radius: 16px;
+      background: rgba(6, 10, 24, 0.96);
+      border: 1px solid rgba(129, 230, 217, 0.6);
+      box-shadow: 0 0 40px rgba(45, 212, 191, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -25%;
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,0.2), transparent 70%),
+        radial-gradient(circle at bottom right, rgba(45,212,191,0.18), transparent 70%);
+      pointer-events: none;
+    }
+
+    .gammaTag {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #67e8f9;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #a5f3fc;
+    }
+
+    .section-title {
+      margin-top: 22px;
+      font-size: 16px;
+      color: #67e8f9;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    p {
+      line-height: 1.6;
+      color: #cbd5f5;
+      font-size: 15px;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, #67e8f9, transparent);
+      margin: 20px 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 860px) {
+      body { padding: 16px; }
+      .card { padding: 18px 16px 24px; }
+      .grid { grid-template-columns: minmax(0,1fr); }
+    }
+
+    .return-btn {
+      display: inline-block;
+      margin-top: 26px;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 10px;
+      border: 1px solid #67e8f9;
+      background: rgba(8, 47, 73, 0.9);
+      color: #e0f2fe;
+      text-decoration: none;
+      transition: 0.2s ease;
+    }
+
+    .return-btn:hover {
+      background: rgba(56,189,248,0.18);
+      border-color: #a5f3fc;
+      color: #a5f3fc;
+      box-shadow: 0 0 18px rgba(56,189,248,0.4);
+    }
+
+    /* ---- Terminal ---- */
+    .terminal-wrapper {
+      border-radius: 12px;
+      border: 1px solid rgba(56,189,248,0.6);
+      background: radial-gradient(circle at top, #020617, #020617);
+      box-shadow: 0 0 20px rgba(15,23,42,0.8);
+      overflow: hidden;
+    }
+
+    .terminal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: linear-gradient(to right, rgba(15,23,42,0.98), rgba(12,74,110,0.96));
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+      color: #9ca3af;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .term-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34,197,94,0.9);
+    }
+
+    .dot.warn {
+      background: #eab308;
+      box-shadow: 0 0 10px rgba(234,179,8,0.9);
+    }
+
+    .dot.err {
+      background: #f97316;
+      box-shadow: 0 0 10px rgba(249,115,22,0.9);
+    }
+
+    .terminal-body {
+      padding: 10px 12px 11px;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #e0f2fe;
+      max-height: 260px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56,189,248,0.7) transparent;
+    }
+
+    .terminal-body::-webkit-scrollbar { width: 6px; }
+    .terminal-body::-webkit-scrollbar-thumb {
+      background: rgba(56,189,248,0.7);
+      border-radius: 999px;
+    }
+
+    .term-line   { white-space: pre-wrap; }
+    .term-tag    { color: #38bdf8; }
+    .term-warn   { color: #facc15; }
+    .term-err    { color: #fb7185; }
+    .term-ok     { color: #22c55e; }
+    .term-user   { color: #a5f3fc; }
+    .term-muted  { color: #64748b; }
+
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px 9px;
+      border-top: 1px solid rgba(30,64,175,0.7);
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      background: radial-gradient(circle at bottom, #020617, #020617);
+    }
+
+    .prompt { color: #38bdf8; }
+
+    #terminalInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #e5e7eb;
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    #terminalInput::placeholder { color: #4b5563; }
+
+    /* ---- Dimensional Monitor ---- */
+    .dim-panel {
+      border-radius: 12px;
+      border: 1px solid rgba(45,212,191,0.6);
+      background: radial-gradient(circle at top, #020617, #020617);
+      box-shadow: 0 0 20px rgba(15,23,42,0.8);
+      padding: 12px 14px 14px;
+      font-family: "Courier New", monospace;
+    }
+
+    .dim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      margin-bottom: 10px;
+      color: #9ca3af;
+    }
+
+    .dim-mode-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(45,212,191,0.8);
+      font-size: 10px;
+      color: #a5f3fc;
+    }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .dim-cell {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      background: radial-gradient(circle at top, #020617, #020617);
+      border: 1px solid rgba(30,64,175,0.65);
+      overflow: hidden;
+    }
+
+    .dim-cell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(56,189,248,0.08),
+        transparent,
+        rgba(45,212,191,0.08)
+      );
+      opacity: 0;
+      transition: opacity 0.2s ease-out;
+    }
+
+    .dim-cell.anom::before {
+      opacity: 1;
+    }
+
+    .dim-cell.anom {
+      border-color: rgba(248,250,252,0.95);
+      box-shadow: 0 0 10px rgba(248,250,252,0.9);
+      animation: dimGlitch 0.14s steps(2, end) 1;
+    }
+
+    @keyframes dimGlitch {
+      0%   { transform: translate(0,0); }
+      50%  { transform: translate(-1px,1px); }
+      100% { transform: translate(0,0); }
+    }
+
+    .dim-cell-label {
+      position: absolute;
+      bottom: 2px;
+      right: 3px;
+      font-size: 7px;
+      color: #64748b;
+    }
+
+    .dim-metrics-row {
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    .dim-metric {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .dm-label { color: #9ca3af; }
+    .dm-value { color: #a5f3fc; }
+
+    .dim-footnote {
+      margin-top: 8px;
+      font-size: 10px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="scan"></div>
+
+<div class="card">
+  <div class="gammaTag">APERTUS RESEARCH INSTITUTE</div>
+  <div class="title">Division Gamma — Dimensional Structural Analysis</div>
+
+  <p>
+    Division <strong>Gamma</strong> maps the hidden geometry beneath the Elysium Simulation: boundary seams, compression
+    layers, dimensional drift, and spaces where the world stops behaving like a designed system and starts behaving like
+    something else.
+  </p>
+
+  <div class="divider"></div>
+
+  <div class="grid">
+    <!-- TERMINAL -->
+    <section>
+      <div class="section-title">Gamma Scan Terminal</div>
+      <p style="font-size:13px;color:#9ca3af;margin-top:4px;">
+        Issue structural queries to the analysis grid. Commands: <strong>scan</strong>, <strong>status</strong>,
+        <strong>edges</strong>, <strong>stress</strong>, <strong>map</strong>.
+      </p>
+
+      <div class="terminal-wrapper">
+        <div class="terminal-header">
+          <div class="term-dots">
+            <span class="dot"></span>
+            <span class="dot warn"></span>
+            <span class="dot.err"></span>
+          </div>
+          <div>DIM-ANALYSIS NODE // GAMMA CORE</div>
+          <div>NODE ARI-G03</div>
+        </div>
+        <div class="terminal-body" id="terminalBody"></div>
+        <div class="terminal-input-row">
+          <span class="prompt">&gt;</span>
+          <input id="terminalInput" type="text" autocomplete="off"
+                 placeholder="ENTER COMMAND (scan / status / edges / stress / map)">
+        </div>
+      </div>
+    </section>
+
+    <!-- DIMENSIONAL MONITOR -->
+    <aside>
+      <div class="section-title">Dimensional Topography Monitor</div>
+      <p style="font-size:13px;color:#9ca3af;margin-top:4px;">
+        Live projection of sampled sectors from the simulated lattice. Anomalous cells may indicate non-simulated behavior.
+      </p>
+
+      <div class="dim-panel">
+        <div class="dim-header">
+          <span>SECTOR GRID // LAYER OVERLAY</span>
+          <span class="dim-mode-pill" id="dimMode">MODE: PASSIVE SURVEY</span>
+        </div>
+
+        <div class="dim-grid" id="dimGrid">
+          <!-- cells injected by JS -->
+        </div>
+
+        <div class="dim-metrics-row">
+          <div class="dim-metric">
+            <span class="dm-label">Boundary Integrity</span>
+            <span class="dm-value" id="boundaryVal">98.3%</span>
+          </div>
+          <div class="dim-metric">
+            <span class="dm-label">Lattice Drift</span>
+            <span class="dm-value" id="driftVal">0.42%</span>
+          </div>
+          <div class="dim-metric">
+            <span class="dm-label">Compression Load</span>
+            <span class="dm-value" id="compressVal">71.9%</span>
+          </div>
+          <div class="dim-metric">
+            <span class="dm-label">Phase Noise</span>
+            <span class="dm-value" id="phaseVal">3.7%</span>
+          </div>
+        </div>
+
+        <div class="dim-footnote">
+          values derived from boundary-phase sampling &amp; multi-layer geometry traces
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <a href="index.html" class="return-btn">Return to Terminal</a>
+</div>
+
+<script>
+  const terminalBody  = document.getElementById("terminalBody");
+  const terminalInput = document.getElementById("terminalInput");
+
+  const dimGridEl   = document.getElementById("dimGrid");
+  const dimModeEl   = document.getElementById("dimMode");
+  const boundaryEl  = document.getElementById("boundaryVal");
+  const driftEl     = document.getElementById("driftVal");
+  const compressEl  = document.getElementById("compressVal");
+  const phaseEl     = document.getElementById("phaseVal");
+
+  function printLine(text, cls = "") {
+    const div = document.createElement("div");
+    div.className = "term-line" + (cls ? " " + cls : "");
+    div.textContent = text;
+    terminalBody.appendChild(div);
+    terminalBody.scrollTop = terminalBody.scrollHeight;
+  }
+
+  // ----- Build grid -----
+  const cells = [];
+  const GRID_SIZE = 6 * 4; // 24 cells
+
+  for (let i = 0; i < GRID_SIZE; i++) {
+    const cell = document.createElement("div");
+    cell.className = "dim-cell";
+    const label = document.createElement("div");
+    label.className = "dim-cell-label";
+    label.textContent = "S" + (i + 1).toString().padStart(2, "0");
+    cell.appendChild(label);
+    dimGridEl.appendChild(cell);
+    cells.push(cell);
+  }
+
+  // Random anomalies across grid
+  function randomAnomalies() {
+    cells.forEach(c => c.classList.remove("anom"));
+    const count = Math.random() < 0.5 ? 1 : 2 + Math.floor(Math.random() * 3); // 1–4 anomalies
+    for (let i = 0; i < count; i++) {
+      const idx = Math.floor(Math.random() * cells.length);
+      cells[idx].classList.add("anom");
+    }
+  }
+
+  // Metrics slight jitter
+  function jitter(val, range, min = 0) {
+    const num = parseFloat(val);
+    const delta = (Math.random() * range * 2) - range;
+    return Math.max(min, (num + delta));
+  }
+
+  function updateMetrics() {
+    const b = jitter(parseFloat(boundaryEl.textContent), 0.3, 90);
+    const d = Math.max(0, jitter(parseFloat(driftEl.textContent), 0.08));
+    const c = Math.min(100, jitter(parseFloat(compressEl.textContent), 1.2, 0));
+    const p = Math.max(0, jitter(parseFloat(phaseEl.textContent), 0.4));
+
+    boundaryEl.textContent = b.toFixed(1) + "%";
+    driftEl.textContent    = d.toFixed(2) + "%";
+    compressEl.textContent = c.toFixed(1) + "%";
+    phaseEl.textContent    = p.toFixed(1) + "%";
+  }
+
+  setInterval(() => {
+    randomAnomalies();
+    updateMetrics();
+  }, 1600);
+
+  // Idle logs
+  const idleLines = [
+    "[GAMMA::TRACE] sampling cross-layer intersections...",
+    "[GAMMA::SCAN] measuring boundary tension along sector ring...",
+    "[GAMMA::EVAL] compression gradient appears within predicted range.",
+    "[GAMMA::DRIFT] minor lattice drift detected; recording for long-term model.",
+    "[GAMMA::PHASE] low-level phase noise observed in outer band.",
+    "[GAMMA::MAP] refining multi-layer overlay of sectors S07–S12...",
+    "[GAMMA::NOTE] some cells resist classification under normal parameters."
+  ];
+
+  let idleIndex = 0;
+  setInterval(() => {
+    const t = idleLines[idleIndex % idleLines.length];
+    printLine(t, "term-tag");
+    idleIndex++;
+  }, 1900);
+
+  // Commands
+  function respondToInput(raw) {
+    const input = raw.trim().toLowerCase();
+    if (!input) return;
+
+    printLine("> " + raw, "term-user");
+
+    if (input === "status") {
+      printLine("[GAMMA::STATUS] dimensional grid responsive.", "term-ok");
+      printLine("[GAMMA::STATUS] anomalous cells under active observation.", "term-ok");
+      return;
+    }
+
+    if (input === "scan") {
+      dimModeEl.textContent = "MODE: ACTIVE SCAN";
+      printLine("[GAMMA::SCAN] initiating high-resolution structural sweep...", "term-tag");
+
+      setTimeout(() => {
+        randomAnomalies();
+        updateMetrics();
+        printLine("[GAMMA::SCAN] localized stress points identified in multiple sectors.", "term-warn");
+        printLine("[GAMMA::SCAN] recommending continued monitoring.", "term-ok");
+        dimModeEl.textContent = "MODE: PASSIVE SURVEY";
+      }, 1500);
+      return;
+    }
+
+    if (input === "edges") {
+      printLine("[GAMMA::EDGES] mapping reality boundary contact points...", "term-tag");
+      printLine("[GAMMA::EDGES] a small number of cells behave as if they are touching something outside the lattice.", "term-warn");
+      return;
+    }
+
+    if (input === "stress") {
+      printLine("[GAMMA::STRESS] calculating stress distribution across compression layers...", "term-tag");
+      printLine("[GAMMA::STRESS] most layers stable; a few show non-simulated strain signatures.", "term-warn");
+      return;
+    }
+
+    if (input === "map") {
+      dimModeEl.textContent = "MODE: GRID REPROJECTION";
+      printLine("[GAMMA::MAP] reprojecting sector coordinates across folded axes...", "term-tag");
+      setTimeout(() => {
+        printLine("[GAMMA::MAP] new alignment does not match any design specification on record.", "term-err");
+        dimModeEl.textContent = "MODE: PASSIVE SURVEY";
+      }, 1500);
+      return;
+    }
+
+    printLine("[GAMMA::ERROR] unrecognized command. valid: scan, status, edges, stress, map.", "term-err");
+  }
+
+  terminalInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const val = terminalInput.value;
+      terminalInput.value = "";
+      respondToInput(val);
+    }
+  });
+
+  // Initial lines
+  printLine("DIMENSIONAL ANALYSIS NODE ONLINE.", "term-muted");
+  printLine("monitoring for non-simulated geometry signatures...", "term-muted");
+  printLine("");
+</script>
+
+</body>
+</html>

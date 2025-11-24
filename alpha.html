@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Division Alpha — Quantum Simulation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #0b111a, #030507 70%);
+      color: #e5e7eb;
+      font-family: system-ui, sans-serif;
+      padding: 30px;
+      overflow-x: hidden;
+    }
+
+    .scan {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.04),
+        rgba(255,255,255,0.04) 1px,
+        transparent 2px,
+        transparent 3px
+      );
+      opacity: 0.2;
+      z-index: 10;
+    }
+
+    .card {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 25px 30px 30px;
+      border-radius: 16px;
+      background: rgba(10, 17, 30, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    .alphaTag {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #67e8f9;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #a5f3fc;
+    }
+
+    .section-title {
+      margin-top: 25px;
+      font-size: 16px;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    p {
+      line-height: 1.6;
+      color: #d1d5db;
+      font-size: 15px;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, #67e8f9, transparent);
+      margin: 20px 0;
+    }
+
+    .return-btn {
+      display: inline-block;
+      margin-top: 26px;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 10px;
+      border: 1px solid #67e8f9;
+      background: rgba(10,20,30,0.8);
+      color: #67e8f9;
+      text-decoration: none;
+      transition: 0.2s ease;
+    }
+
+    .return-btn:hover {
+      background: rgba(56,189,248,0.16);
+      border-color: #a5f3fc;
+      color: #a5f3fc;
+      box-shadow: 0 0 15px rgba(56,189,248,0.35);
+    }
+
+    /* ---- Terminal ---- */
+    .terminal-wrapper {
+      margin-top: 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(56,189,248,0.4);
+      background: radial-gradient(circle at top, #020617, #020617);
+      box-shadow: 0 0 20px rgba(15,23,42,0.8);
+      overflow: hidden;
+    }
+
+    .terminal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: linear-gradient(to right, rgba(15,23,42,0.98), rgba(8,47,73,0.95));
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+      color: #9ca3af;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .term-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34,197,94,0.8);
+    }
+
+    .dot.warn {
+      background: #facc15;
+      box-shadow: 0 0 10px rgba(250,204,21,0.8);
+    }
+
+    .dot.err {
+      background: #f97316;
+      box-shadow: 0 0 10px rgba(249,115,22,0.8);
+    }
+
+    .terminal-body {
+      padding: 10px 12px 11px;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #a5f3fc;
+      max-height: 230px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56,189,248,0.6) transparent;
+    }
+
+    .terminal-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .terminal-body::-webkit-scrollbar-thumb {
+      background: rgba(56,189,248,0.6);
+      border-radius: 999px;
+    }
+
+    .term-line {
+      white-space: pre;
+    }
+
+    .term-muted {
+      color: #64748b;
+    }
+
+    .term-warn {
+      color: #facc15;
+    }
+
+    .term-ok {
+      color: #22c55e;
+    }
+
+    .term-error {
+      color: #f97316;
+    }
+
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px 9px;
+      border-top: 1px solid rgba(30,64,175,0.7);
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      background: radial-gradient(circle at bottom, #020617, #020617);
+    }
+
+    .prompt {
+      color: #38bdf8;
+    }
+
+    #terminalInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #e5e7eb;
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    #terminalInput::placeholder {
+      color: #4b5563;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 16px;
+      }
+      .card {
+        padding: 18px 16px 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="scan"></div>
+
+<div class="card">
+  <div class="alphaTag">APERTUS RESEARCH INSTITUTE</div>
+  <div class="title">Division Alpha — Quantum Simulation</div>
+
+  <p>
+    Welcome to <strong>Division Alpha</strong>, the core of the Elysium Simulation Project.
+    Your role within this division supports the construction and refinement of synthetic worlds
+    through quantum-generated architecture.
+  </p>
+
+  <div class="divider"></div>
+
+  <div class="section-title">Quantum Simulation Terminal</div>
+  <p style="font-size:13px;color:#9ca3af;margin-top:4px;">
+    Use the command interface below to control the QSIM node. Valid commands: <strong>BOOT</strong> (online), <strong>OFF</strong> (offline).
+  </p>
+
+  <!-- TERMINAL -->
+  <div class="terminal-wrapper">
+    <div class="terminal-header">
+      <div class="term-dots">
+        <span class="dot"></span>
+        <span class="dot warn"></span>
+        <span class="dot err"></span>
+      </div>
+      <div>QSIM::ALPHA_CORE // COMMAND CONSOLE</div>
+      <div>NODE ARI-A01</div>
+    </div>
+    <div class="terminal-body" id="terminalBody">
+      <!-- Lines will be injected here -->
+    </div>
+    <div class="terminal-input-row">
+      <span class="prompt">&gt;</span>
+      <input id="terminalInput" type="text" autocomplete="off" placeholder="ENTER COMMAND (BOOT / OFF)">
+    </div>
+  </div>
+
+  <a href="index.html" class="return-btn">Return to Terminal</a>
+</div>
+
+<script>
+  const terminalBody = document.getElementById("terminalBody");
+  const terminalInput = document.getElementById("terminalInput");
+
+  let online = false;
+  let logInterval = null;
+
+  const qsimLogs = [
+    "[QSIM::GRID]  -> Seeding lattice with base topology (PROFILE: ELYSIUM-PRIME)...",
+    "[QSIM::PHYS]  -> Quantum-physics model locked. Gravity: STABLE.",
+    "[QSIM::MESH]  -> Mesh density check: 99.87% continuity.",
+    "[QSIM::CHECK] -> Boundary seams mapped. No critical tears detected.",
+    "[QSIM::TEMP]  -> Ambient simulation temperature: 293.15K.",
+    "[QSIM::CLOCK] -> Time dilation factor: 1.0003x (within acceptable range).",
+    "[QSIM::SCAN]  -> Structural integrity: 97.12%.",
+    "[QSIM::COHR]  -> Coherence index: 88.73%.",
+    "[QSIM::STAB]  -> Global stability: 99.998%.",
+    "[QSIM::STATE] -> Elysium status: 63.44% [FLUCTUATING].",
+    "[QSIM::LAYER] -> Activating surface-layer cluster...",
+    "[QSIM::EVENT] -> Minor fluctuation detected in node cluster A-17.",
+    "[QSIM::EVENT] -> Auto-correction applied. Status: RESOLVED.",
+    "[QSIM::IDLE]  -> Awaiting next construction directive from control."
+  ];
+
+  function printLine(text, className = "") {
+    const line = document.createElement("div");
+    line.className = "term-line" + (className ? " " + className : "");
+    line.textContent = text;
+    terminalBody.appendChild(line);
+    terminalBody.scrollTop = terminalBody.scrollHeight;
+  }
+
+  function showOfflineState() {
+    printLine("QSIM CORE STATUS: OFFLINE", "term-error");
+    printLine("NO ACTIVE WORLD-LAYER DATA AVAILABLE.", "term-muted");
+    printLine("TYPE 'BOOT' TO INITIALIZE THE ELYSIUM SIMULATION STACK.", "term-warn");
+    printLine("");
+  }
+
+  function printElysiumMetrics() {
+    printLine(">> ELYSIUM METRICS", "term-warn");
+    printLine("   Structural Integrity: 97.12%");
+    printLine("   Coherence Index:      88.73%");
+    printLine("   Global Stability:     99.998%");
+    printLine("   Status:               63.44% [FLUCTUATING]");
+    printLine("");
+  }
+
+  function startLogs() {
+    let idx = 0;
+    if (logInterval) clearInterval(logInterval);
+    logInterval = setInterval(() => {
+      if (!online) return;
+      const line = qsimLogs[idx % qsimLogs.length];
+      printLine(line);
+      idx++;
+    }, 1400);
+  }
+
+  function stopLogs() {
+    if (logInterval) {
+      clearInterval(logInterval);
+      logInterval = null;
+    }
+  }
+
+  function goOnline() {
+    if (online) {
+      printLine("SYSTEM ALREADY ONLINE.", "term-muted");
+      return;
+    }
+    online = true;
+    printLine("BOOTING QSIM CORE...", "term-ok");
+    printLine("Routing power to quantum grid...");
+    printLine("Locking physics model...");
+    printLine("");
+    printElysiumMetrics();
+    startLogs();
+  }
+
+  function goOffline() {
+    if (!online) {
+      printLine("SYSTEM ALREADY OFFLINE.", "term-muted");
+      return;
+    }
+    online = false;
+    stopLogs();
+    printLine("");
+    printLine("Shutting down QSIM core...", "term-error");
+    printLine("Releasing world-layer stack...");
+    printLine("");
+    showOfflineState();
+  }
+
+  // Handle commands
+  terminalInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const raw = terminalInput.value;
+      const cmd = raw.trim().toUpperCase();
+      if (!cmd) return;
+
+      // Echo command
+      printLine("> " + raw);
+
+      if (cmd === "BOOT") {
+        goOnline();
+      } else if (cmd === "OFF") {
+        goOffline();
+      } else {
+        printLine("UNRECOGNIZED COMMAND: '" + cmd + "'", "term-error");
+        printLine("VALID COMMANDS: BOOT, OFF", "term-muted");
+      }
+
+      terminalInput.value = "";
+    }
+  });
+
+  // Initial state
+  showOfflineState();
+  terminalInput.focus();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Apertus Research Institute – Division Assignment</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* ---------- Global ---------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111722, #05060a 55%);
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.03),
+        rgba(255,255,255,0.03) 1px,
+        transparent 2px,
+        transparent 3px
+      );
+      mix-blend-mode: soft-light;
+      opacity: 0.3;
+      z-index: 1;
+    }
+
+    .crt-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: 0 0 80px rgba(0, 255, 200, 0.3) inset;
+      opacity: 0.5;
+      z-index: 1;
+    }
+
+    /* ---------- Card ---------- */
+    .card {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
+      width: 100%;
+      background: rgba(10, 15, 25, 0.92);
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(15, 23, 42, 0.8);
+      padding: 26px 24px 22px;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(96, 165, 250, 0.22), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ---------- Header ---------- */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 16px;
+    }
+
+    .logo-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(94, 234, 212, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #6ee7b7;
+      box-shadow: 0 0 18px rgba(45, 212, 191, 0.45);
+    }
+
+    .logo-text-main {
+      font-size: 15px;
+      letter-spacing: 0.19em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    .logo-text-sub {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .header-status {
+      text-align: right;
+    }
+
+    .status-label {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #6b7280;
+    }
+
+    .status-pill {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.2);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      font-size: 11px;
+      color: #a5f3fc;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    /* ---------- Body ---------- */
+    .body {
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      padding-top: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .body {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header-status {
+        text-align: left;
+      }
+    }
+
+    .title-block-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 3px;
+    }
+
+    .title-block-sub {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 12px;
+    }
+
+    .title-block-note {
+      font-size: 11px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .divider {
+      margin: 14px 0;
+      height: 1px;
+      background: linear-gradient(to right, rgba(148, 163, 184, 0.2), transparent);
+    }
+
+    /* ---------- Assignment Panel ---------- */
+    .assignment-panel {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.9));
+      padding: 14px 14px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .assignment-panel::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: conic-gradient(
+        from 210deg,
+        rgba(56, 189, 248, 0.1),
+        transparent 40%,
+        transparent 60%,
+        rgba(45, 212, 191, 0.08),
+        transparent 80%,
+        transparent
+      );
+      opacity: 0;
+      transition: opacity 0.4s ease-out;
+      pointer-events: none;
+    }
+
+    .assignment-panel.active::before {
+      opacity: 1;
+    }
+
+    .assignment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .assignment-label {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    .assignment-id {
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .assignment-result {
+      margin-top: 6px;
+    }
+
+    .division-name {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #e0f2fe;
+      margin-bottom: 2px;
+    }
+
+    .division-tagline {
+      font-size: 12px;
+      color: #7dd3fc;
+      margin-bottom: 8px;
+    }
+
+    .division-description {
+      font-size: 12px;
+      color: #cbd5f5;
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+
+    .division-meta {
+      font-size: 11px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-top: 4px;
+    }
+
+    /* ---------- Controls ---------- */
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.3), rgba(8, 47, 73, 0.9));
+      color: #e0f2fe;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition:
+        transform 0.08s ease-out,
+        box-shadow 0.12s ease-out,
+        border-color 0.12s ease-out,
+        background 0.15s ease-out;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.9);
+    }
+
+    .btn span.dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.95);
+      border-color: rgba(125, 211, 252, 0.9);
+      background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.4), rgba(8, 47, 73, 0.96));
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.9);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    /* ---------- Side Info ---------- */
+    .side-info-label {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .side-info-card {
+      border-radius: 14px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.94), rgba(9, 9, 11, 0.98));
+      padding: 12px 13px;
+      font-size: 12px;
+      color: #9ca3af;
+      line-height: 1.5;
+    }
+
+    .side-info-list {
+      margin-top: 8px;
+      padding-left: 16px;
+    }
+
+    .side-info-list li {
+      margin-bottom: 3px;
+    }
+
+    .footnote {
+      font-size: 10px;
+      color: #4b5563;
+      margin-top: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+    }
+
+    /* ---------- Glitch text effect (subtle) ---------- */
+    .glitch {
+      position: relative;
+      display: inline-block;
+    }
+
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .glitch::before {
+      transform: translateX(-1px);
+    }
+
+    .glitch::after {
+      transform: translateX(1px);
+    }
+
+    .glitch.active::before,
+    .glitch.active::after {
+      opacity: 0.5;
+      animation: glitch 0.18s steps(2, end) 2;
+    }
+
+    @keyframes glitch {
+      0% {
+        clip-path: inset(0 0 72% 0);
+      }
+      50% {
+        clip-path: inset(42% 0 20% 0);
+      }
+      100% {
+        clip-path: inset(10% 0 0 0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scanlines"></div>
+  <div class="crt-glow"></div>
+
+  <main class="card">
+    <header class="header">
+      <div class="logo-mark">
+        <div class="logo-icon">A</div>
+        <div>
+          <div class="logo-text-main">Apertus Research Institute</div>
+          <div class="logo-text-sub">Elysium Simulation Project &mdash; Access Node ARI-DS-01</div>
+        </div>
+      </div>
+      <div class="header-status">
+        <div class="status-label">Status</div>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>Division Assignment Terminal &bull; Online</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="body">
+      <!-- LEFT: Main assignment content -->
+      <section>
+        <div class="title-block-title">
+          Division Allocation Interface
+        </div>
+        <div class="title-block-sub">
+          New personnel will be assigned to a research division within the Elysium framework based on system parameters.
+        </div>
+        <div class="title-block-note">
+          insert clearance card, then initiate division routing
+        </div>
+
+        <div class="divider"></div>
+
+        <section class="assignment-panel" id="assignmentPanel">
+          <div class="assignment-header">
+            <div class="assignment-label">
+              Assigned Division
+            </div>
+            <div class="assignment-id" id="assignmentId">
+              ROUTING TOKEN: &mdash;&mdash;&mdash;
+            </div>
+          </div>
+
+          <div class="assignment-result">
+            <div id="divisionName" class="division-name glitch" data-text="UNASSIGNED">
+              UNASSIGNED
+            </div>
+            <div id="divisionTagline" class="division-tagline">
+              Awaiting personnel input. Press INITIATE to begin routing.
+            </div>
+            <p id="divisionDescription" class="division-description">
+              This terminal will determine your initial placement within one of four Apertus research divisions:
+              Quantum Simulation (Alpha), Artificial Cognition (Beta), Dimensional Structural Analysis (Gamma),
+              or Control &amp; Containment (Delta).
+            </p>
+            <div id="divisionMeta" class="division-meta">
+              &mdash; NO ACTIVE DIVISION &mdash;
+            </div>
+          </div>
+        </section>
+
+        <div class="controls">
+          <button class="btn" id="assignBtn">
+            <span class="dot"></span>
+            <span>INITIATE DIVISION ASSIGNMENT</span>
+          </button>
+          <div class="hint">
+            System will auto-route you. Re-initialization may produce a new assignment.
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Context / lore panel -->
+      <aside>
+        <div class="side-info-label">
+          Project Context
+        </div>
+        <div class="side-info-card">
+          Apertus Research Institute is a private program directed by Doctor R.D. Equitas.
+          The Elysium Simulation Project focuses on:
+          <ul class="side-info-list">
+            <li>Quantum-generated synthetic environments</li>
+            <li>Autonomous artificial cognition systems</li>
+            <li>Structural stability across simulated layers</li>
+          </ul>
+          Your division determines the domain you will support within the Elysium framework.
+          <div class="footnote">
+            all activity on this node is monitored and logged
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    // Data for each division from your lore
+    const divisions = [
+      {
+        id: "ALPHA",
+        full: "Division Alpha &mdash; Quantum Simulation",
+        tagline: "Foundational world systems and environment architecture.",
+        description:
+          "Division Alpha oversees the construction and maintenance of Elysium’s simulated worlds. " +
+          "They handle world generation, physics modeling, and environmental stability across all active layers.",
+        meta: "Primary Focus: Quantum Simulation &bull; Structural World Design"
+      },
+      {
+        id: "BETA",
+        full: "Division Beta &mdash; Artificial Cognition",
+        tagline: "Behavioral logic and evolving intelligence structures.",
+        description:
+          "Division Beta designs the cognitive systems that operate within Elysium. This includes learning routines, " +
+          "behavior trees, and emergent intelligence patterns that allow the environment to adapt and evolve.",
+        meta: "Primary Focus: Artificial Cognition &bull; Adaptive Intelligence"
+      },
+      {
+        id: "GAMMA",
+        full: "Division Gamma &mdash; Dimensional Structural Analysis",
+        tagline: "Mapping the hidden geometry beneath the simulation.",
+        description:
+          "Division Gamma studies the underlying framework of Elysium: boundary seams, dimensional alignment, " +
+          "compression layers, and structural consistency across the simulation grid.",
+        meta: "Primary Focus: Structural Integrity &bull; Dimensional Analysis"
+      },
+      {
+        id: "DELTA",
+        full: "Division Delta &mdash; Control &amp; Containment",
+        tagline: "Protocol enforcement and anomaly isolation.",
+        description:
+          "Division Delta maintains overall system safety. They manage containment protocols, " +
+          "layer restrictions, and emergency procedures to preserve the stability of the Elysium Project.",
+        meta: "Primary Focus: Control Protocols &bull; Containment Operations"
+      }
+    ];
+
+    const assignBtn = document.getElementById("assignBtn");
+    const divisionNameEl = document.getElementById("divisionName");
+    const divisionTaglineEl = document.getElementById("divisionTagline");
+    const divisionDescEl = document.getElementById("divisionDescription");
+    const divisionMetaEl = document.getElementById("divisionMeta");
+    const assignmentIdEl = document.getElementById("assignmentId");
+    const assignmentPanel = document.getElementById("assignmentPanel");
+
+    function randomToken() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let token = "";
+      for (let i = 0; i < 8; i++) {
+        token += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return token;
+    }
+
+    function assignDivision() {
+      // Select random division
+      const division = divisions[Math.floor(Math.random() * divisions.length)];
+// Redirect to correct division page
+setTimeout(() => {
+  if (division.id === "ALPHA") window.location.href = "alpha.html";
+  if (division.id === "BETA") window.location.href = "beta.html";
+  if (division.id === "GAMMA") window.location.href = "gamma.html";
+  if (division.id === "DELTA") window.location.href = "delta.html";
+}, 1400);
+
+      // Activate glitch effect briefly
+      divisionNameEl.classList.remove("active");
+      void divisionNameEl.offsetWidth; // force reflow
+      divisionNameEl.classList.add("active");
+
+      // Activate panel visual
+      assignmentPanel.classList.add("active");
+      setTimeout(() => assignmentPanel.classList.remove("active"), 500);
+
+      // Update content
+      divisionNameEl.innerHTML = division.full;
+      let cleanText = division.full.replace(/&amp;/g, "&");
+      cleanText = cleanText.replace(/&mdash;/g, "—");
+      divisionNameEl.dataset.text = cleanText;
+      divisionDescEl.textContent = division.description;
+      divisionMetaEl.innerHTML = division.meta;
+
+      // Update token
+      assignmentIdEl.innerHTML = "ROUTING TOKEN: " + randomToken();
+    }
+
+    assignBtn.addEventListener("click", () => {
+    const sound = document.getElementById("assignSound");
+    sound.currentTime = 0;
+    sound.play().catch(()=>{}); // prevents browser autoplay warnings
+
+    assignDivision();
+});
+  </script>
+</body>
+<audio id="assignSound" src="click-sound.mp3" preload="auto"></audio>
+</html>
